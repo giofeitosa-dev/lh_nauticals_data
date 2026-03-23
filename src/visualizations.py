@@ -3,14 +3,12 @@ import matplotlib.pyplot as plt
 import os
 
 def set_style():
-    
     plt.style.use('ggplot')
     plt.rcParams['figure.facecolor'] = 'white'
     plt.rcParams['axes.titlesize'] = 14
     plt.rcParams['axes.labelsize'] = 12
 
 def generate_loss_chart():
-   
     print("📊 Gerando gráfico de prejuízos...")
     path = os.path.join('reports', 'ranking_prejuizos.csv')
     if not os.path.exists(path):
@@ -37,7 +35,6 @@ def generate_loss_chart():
     plt.close()
 
 def generate_customer_chart():
-    
     print("👤 Gerando gráfico de clientes VIP...")
     path = os.path.join('reports', 'ranking_clientes_lucro.csv')
     if not os.path.exists(path):
@@ -48,7 +45,6 @@ def generate_customer_chart():
     top_5 = df.head(5)
 
     plt.figure(figsize=(12, 7))
-    
     bars = plt.bar(top_5['full_name'], top_5['profit'], color='#27ae60')
 
     for bar in bars:
@@ -63,8 +59,33 @@ def generate_customer_chart():
     plt.savefig(os.path.join('reports', 'grafico_clientes_vip.png'))
     plt.close()
 
+def generate_weekly_sales_chart():
+    print("📅 Gerando gráfico de médias semanais...")
+    path = os.path.join('reports', 'media_vendas_semana.csv')
+    if not os.path.exists(path):
+        print("❌ Erro: Execute o sales_evolution.py primeiro!")
+        return
+
+    df = pd.read_csv(path)
+
+    plt.figure(figsize=(10, 6))
+    bars = plt.bar(df['day_of_week'], df['total'], color='#3498db') # Azul Marinho
+
+    for bar in bars:
+        height = bar.get_height()
+        plt.text(bar.get_x() + bar.get_width()/2., height,
+                 f'R$ {height:,.2f}', ha='center', va='bottom', fontweight='bold')
+
+    plt.title('Média de Vendas por Dia da Semana (Considerando Dias Sem Venda)', fontweight='bold')
+    plt.ylabel('Valor Médio (R$)')
+    plt.tight_layout()
+    plt.savefig(os.path.join('reports', 'grafico_vendas_semanais.png'))
+    plt.close()
+
+
 if __name__ == "__main__":
     set_style()
     generate_loss_chart()
     generate_customer_chart()
-    print("\n✅ Sucesso! Os gráficos foram salvos na pasta 'reports'.")
+    generate_weekly_sales_chart() # Chamei a nova função aqui!
+    print("\n✅ Sucesso! Todos os gráficos foram salvos na pasta 'reports'.")
