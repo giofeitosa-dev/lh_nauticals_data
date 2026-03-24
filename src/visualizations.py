@@ -82,10 +82,43 @@ def generate_weekly_sales_chart():
     plt.savefig(os.path.join('reports', 'grafico_vendas_semanais.png'))
     plt.close()
 
+def generate_forecast_chart():
+    print("🔮 Gerando gráfico de tendência e previsão...")
+    path = os.path.join('reports', 'serie_historica_vendas.csv')
+    if not os.path.exists(path): return
+
+    df = pd.read_csv(path)
+    df['sale_date'] = pd.to_datetime(df['sale_date'])
+
+    plt.figure(figsize=(12, 7))
+    
+    
+    plt.plot(df['sale_date'], df['total'], color="#bdc3c797", alpha=0.7, label='Vendas Diárias')
+    
+    
+    plt.plot(df['sale_date'], df['moving_avg_7d'], color='#8e44ad', linewidth=2, label='Tendência (Média Móvel 7d)')
+
+    plt.title('Evolução de Vendas e Tendência de Demanda - LH Nautical', fontweight='bold')
+    plt.xlabel('Data', fontsize=12)
+    plt.ylabel('Faturamento (R$)', fontsize=12)
+    plt.legend(loc='upper right', frameon=True, facecolor='white')
+    plt.grid(True, linestyle='--', alpha=0.5)
+
+    from matplotlib.ticker import FuncFormatter
+    def millions(x, pos):
+        return f'R$ {x*1e-6:.1f}M'
+    plt.gca().yaxis.set_major_formatter(FuncFormatter(millions))
+
+    plt.tight_layout()
+    
+    output_path = os.path.join('reports', 'grafico_previsao_demanda.png')
+    plt.savefig(output_path)
+    plt.close()
 
 if __name__ == "__main__":
     set_style()
     generate_loss_chart()
     generate_customer_chart()
-    generate_weekly_sales_chart() # Chamei a nova função aqui!
+    generate_weekly_sales_chart()
+    generate_forecast_chart()
     print("\n✅ Sucesso! Todos os gráficos foram salvos na pasta 'reports'.")
