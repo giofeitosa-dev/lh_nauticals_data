@@ -69,7 +69,7 @@ def generate_weekly_sales_chart():
     df = pd.read_csv(path)
 
     plt.figure(figsize=(10, 6))
-    bars = plt.bar(df['day_of_week'], df['total'], color='#3498db') # Azul Marinho
+    bars = plt.bar(df['day_of_week'], df['total'], color='#3498db') 
 
     for bar in bars:
         height = bar.get_height()
